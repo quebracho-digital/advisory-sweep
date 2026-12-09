@@ -1,82 +1,372 @@
 {
-  "title": "Finding known Drupal bugs in code nobody reviews",
-  "lang": "en",
-  "answer": {
-    "text": "Each Drupal security advisory shows a bug shape that already happened once. **advisory-sweep turns those shapes into Semgrep rules and runs them over code the Security Team does not cover.**[](source:why) On past advisories it catches **16 of 53**: strong on CSRF and `unserialize()`, weak on XSS.[](source:result)",
-    "reasons": [
-      "Custom code and modules without advisory coverage get no outside review.",
-      "The rules are proven on real fixes: they must flag the vulnerable release and not the fixed one.",
-      "It runs offline in Docker, read-only, with nothing installed on the host.",
-      "A hit is a question for a person, not a verdict."
-    ],
-    "scope": ["Rules validated 2026-12-04", "Drupal custom and contrib PHP, Twig and routing files"]
-  },
-  "sources": {
-    "why": {"title": "README: what the tool is for", "path": "README.md", "lines": [11, 18]},
-    "checks": {"title": "README: what it checks", "path": "README.md", "lines": [42, 47]},
-    "result": {"title": "README: validation result", "path": "README.md", "lines": [60, 64]},
-    "triage": {"title": "README: triage", "path": "README.md", "lines": [66, 79]},
-    "table": {"title": "Validation by class", "path": "validation/2026-12-04.md", "lines": [3, 21]},
-    "sg": {"title": "sg.sh: Semgrep in a locked container", "path": "sg.sh", "lines": [7, 13]},
-    "verdict": {"title": "validate.py: caught, changed or missed", "path": "validate.py", "lines": [113, 118]},
-    "routes": {"title": "routes.py: CSRF checks", "path": "routes.py", "lines": [62, 72]},
-    "osv": {"title": "Drupal advisory database (OSV)", "url": "https://github.com/DrupalSecurityTeam/drupal-advisory-database"}
-  },
-  "panels": [
-    {"id": "loop", "title": "What happens each time advisories are published?", "blocks": [
-      {"type": "walk", "diagram": {"kind": "workflow", "id": "wf",
-        "lanes": [{"id": "in", "label": "Advisory"}, {"id": "tool", "label": "Tool"}, {"id": "human", "label": "Person"}],
-        "nodes": [
-          {"id": "adv", "lane": "in", "label": "New advisory", "type": "start"},
-          {"id": "diff", "lane": "in", "label": "Fix diff", "type": "external"},
-          {"id": "rule", "lane": "tool", "label": "Rule", "type": "active"},
-          {"id": "val", "lane": "tool", "label": "Validate", "type": "decision"},
-          {"id": "sweep", "lane": "tool", "label": "Sweep", "type": "active"},
-          {"id": "tri", "lane": "human", "label": "Triage", "type": "waiting"},
-          {"id": "done", "lane": "human", "label": "Verdict", "type": "success"}
-        ],
-        "edges": [
-          {"from": "adv", "to": "diff", "label": "read"},
-          {"from": "diff", "to": "rule", "label": "missed shape"},
-          {"from": "rule", "to": "val"},
-          {"from": "val", "to": "sweep", "label": "proven", "variant": "emphasis"},
-          {"from": "val", "to": "rule", "label": "refine", "variant": "return"},
-          {"from": "sweep", "to": "tri", "label": "hits"},
-          {"from": "tri", "to": "done"}
-        ]},
-       "steps": [
-        {"title": "New advisory", "node": "adv", "text": "Advisories come from the Security Team's OSV database.[](source:osv)"},
-        {"title": "Fix diff", "node": "diff", "text": "Compare the last vulnerable release with the fixed one to see the shape of the bug."},
-        {"title": "Rule", "node": "rule", "text": "Write a rule only when the existing ones miss that shape."},
-        {"title": "Validate", "node": "val", "text": "A rule counts when its finding is in the vulnerable release and gone in the fix.[](source:verdict)"},
-        {"title": "Sweep", "node": "sweep", "text": "Run every rule over your modules and themes, in a container with no network.[](source:sg)"},
-        {"title": "Triage", "node": "tri", "text": "Read the code around each hit."},
-        {"title": "Verdict", "node": "done", "text": "Bug, hardening or false positive.[](source:triage)"}
-       ]}
-    ]},
-    {"id": "what", "title": "What does it look for?", "blocks": [
-      {"type": "table", "head": ["Check", "Finds"], "rows": [
-        ["Taint rules", "Request, form, remote or LLM data reaching an HTML, SQL, redirect, HTTP or file sink, within one function"],
-        ["Pattern rules", "`Markup::create($x)`, `#markup` with variables, `accessCheck(FALSE)`, `unserialize()` without `allowed_classes`, login without flood control"],
-        ["Twig", "`|raw` and `autoescape false`"],
-        ["Routing", "Routes without access, state-changing GETs without `_csrf_token`, cookie POSTs without the CSRF header token[](source:routes)"]
-      ]},
-      {"type": "prose", "text": "The full list is in the README.[](source:checks)"}
-    ]},
-    {"id": "good", "title": "How well does it catch real bugs?", "blocks": [
-      {"type": "table", "head": ["Class", "Caught"], "rows": [
-        ["CSRF", "{good:6 of 6}"], ["`unserialize()`", "{good:3 of 3}"], ["SSRF", "{caution:2 of 4}"],
-        ["Access bypass", "{caution:2 of 8}"], ["RCE", "{caution:1 of 4}"], ["Flood control", "{caution:1 of 5}"],
-        ["XSS", "{bad:1 of 14}"], ["SQL injection", "{bad:0 of 5}"], ["Path traversal, open redirect", "{bad:0 of 4}"]
-      ]},
-      {"type": "prose", "text": "Validation sampled contrib advisories from 2024 to 2026 by class.[](source:table)"}
-    ]},
-    {"id": "gap", "title": "Why is XSS the gap?", "half": true, "blocks": [
-      {"type": "prose", "text": "Most XSS fixes escape a value in a different method from the one that prints it, or in a JavaScript setting or attribute. Semgrep CE follows data only within one function.[](source:result)"},
-      {"type": "callout", "level": "open", "title": "Open question", "text": "How to follow values across methods in render arrays and Twig without Semgrep Pro."}
-    ]},
-    {"id": "careful", "title": "What should I do with a hit in someone else's module?", "half": true, "blocks": [
-      {"type": "callout", "level": "warning", "title": "Report privately", "text": "Do not post it in a public channel or issue. Report it to the Drupal Security Team.[](source:triage)"}
-    ]}
+ "title": "Finding known Drupal bugs in code nobody reviews",
+ "lang": "en",
+ "answer": {
+  "text": "Each Drupal security advisory shows a bug shape that already happened once. **advisory-sweep turns those shapes into Semgrep rules and runs them over code the Security Team does not cover.**[](source:why) On past advisories it catches **16 of 53**: strong on CSRF and `unserialize()`, weak on XSS.[](source:result)",
+  "reasons": [
+   "Custom code and modules without advisory coverage get no outside review.",
+   "The rules are proven on real fixes: they must flag the vulnerable release and not the fixed one.",
+   "It runs offline in Docker, read-only, with nothing installed on the host.",
+   "A hit is a question for a person, not a verdict."
+  ],
+  "scope": [
+   "Rules validated 2026-12-04",
+   "Drupal custom and contrib PHP, Twig and routing files"
   ]
+ },
+ "sources": {
+  "why": {
+   "title": "README: what the tool is for",
+   "path": "README.md",
+   "lines": [
+    11,
+    18
+   ]
+  },
+  "checks": {
+   "title": "README: what it checks",
+   "path": "README.md",
+   "lines": [
+    42,
+    47
+   ]
+  },
+  "result": {
+   "title": "README: validation result",
+   "path": "README.md",
+   "lines": [
+    60,
+    64
+   ]
+  },
+  "triage": {
+   "title": "README: triage",
+   "path": "README.md",
+   "lines": [
+    66,
+    79
+   ]
+  },
+  "table": {
+   "title": "Validation by class",
+   "path": "validation/2026-12-04.md",
+   "lines": [
+    3,
+    21
+   ]
+  },
+  "sg": {
+   "title": "sg.sh: Semgrep in a locked container",
+   "path": "sg.sh",
+   "lines": [
+    7,
+    13
+   ]
+  },
+  "verdict": {
+   "title": "validate.py: caught, changed or missed",
+   "path": "validate.py",
+   "lines": [
+    113,
+    118
+   ]
+  },
+  "routes": {
+   "title": "routes.py: CSRF checks",
+   "path": "routes.py",
+   "lines": [
+    62,
+    72
+   ]
+  },
+  "osv": {
+   "title": "Drupal advisory database (OSV)",
+   "url": "https://github.com/DrupalSecurityTeam/drupal-advisory-database"
+  }
+ },
+ "panels": [
+  {
+   "id": "loop",
+   "title": "What happens each time advisories are published?",
+   "blocks": [
+    {
+     "type": "walk",
+     "diagram": {
+      "kind": "workflow",
+      "id": "wf",
+      "lanes": [
+       {
+        "id": "in",
+        "label": "Advisory"
+       },
+       {
+        "id": "tool",
+        "label": "Tool"
+       },
+       {
+        "id": "human",
+        "label": "Person"
+       }
+      ],
+      "nodes": [
+       {
+        "id": "adv",
+        "lane": "in",
+        "label": "New advisory",
+        "type": "start"
+       },
+       {
+        "id": "diff",
+        "lane": "in",
+        "label": "Fix diff",
+        "type": "external"
+       },
+       {
+        "id": "rule",
+        "lane": "tool",
+        "label": "Rule",
+        "type": "active"
+       },
+       {
+        "id": "val",
+        "lane": "tool",
+        "label": "Validate",
+        "type": "decision"
+       },
+       {
+        "id": "sweep",
+        "lane": "tool",
+        "label": "Sweep",
+        "type": "active"
+       },
+       {
+        "id": "tri",
+        "lane": "human",
+        "label": "Triage",
+        "type": "waiting"
+       },
+       {
+        "id": "done",
+        "lane": "human",
+        "label": "Verdict",
+        "type": "success"
+       }
+      ],
+      "edges": [
+       {
+        "from": "adv",
+        "to": "diff",
+        "label": "read"
+       },
+       {
+        "from": "diff",
+        "to": "rule",
+        "label": "missed shape"
+       },
+       {
+        "from": "rule",
+        "to": "val"
+       },
+       {
+        "from": "val",
+        "to": "sweep",
+        "label": "proven",
+        "variant": "emphasis"
+       },
+       {
+        "from": "val",
+        "to": "rule",
+        "label": "refine",
+        "variant": "return"
+       },
+       {
+        "from": "sweep",
+        "to": "tri",
+        "label": "hits"
+       },
+       {
+        "from": "tri",
+        "to": "done"
+       }
+      ]
+     },
+     "steps": [
+      {
+       "title": "New advisory",
+       "node": "adv",
+       "text": "Advisories come from the Security Team's OSV database.[](source:osv)"
+      },
+      {
+       "title": "Fix diff",
+       "node": "diff",
+       "text": "Compare the last vulnerable release with the fixed one to see the shape of the bug."
+      },
+      {
+       "title": "Rule",
+       "node": "rule",
+       "text": "Write a rule only when the existing ones miss that shape."
+      },
+      {
+       "title": "Validate",
+       "node": "val",
+       "text": "A rule counts when its finding is in the vulnerable release and gone in the fix.[](source:verdict)"
+      },
+      {
+       "title": "Sweep",
+       "node": "sweep",
+       "text": "Run every rule over your modules and themes, in a container with no network.[](source:sg)"
+      },
+      {
+       "title": "Triage",
+       "node": "tri",
+       "text": "Read the code around each hit."
+      },
+      {
+       "title": "Verdict",
+       "node": "done",
+       "text": "Bug, hardening or false positive.[](source:triage)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "what",
+   "title": "What does it look for?",
+   "blocks": [
+    {
+     "type": "table",
+     "head": [
+      "Check",
+      "Finds"
+     ],
+     "rows": [
+      [
+       "Taint rules",
+       "Request, form, remote or LLM data reaching an HTML, SQL, redirect, HTTP or file sink, within one function"
+      ],
+      [
+       "Pattern rules",
+       "`Markup::create($x)`, `#markup` with variables, `accessCheck(FALSE)`, `unserialize()` without `allowed_classes`, login without flood control"
+      ],
+      [
+       "Twig",
+       "`|raw` and `autoescape false`"
+      ],
+      [
+       "Routing",
+       "Routes without access, state-changing GETs without `_csrf_token`, cookie POSTs without the CSRF header token[](source:routes)"
+      ]
+     ]
+    },
+    {
+     "type": "prose",
+     "text": "The full list is in the README.[](source:checks)"
+    }
+   ]
+  },
+  {
+   "id": "good",
+   "title": "How well does it catch real bugs?",
+   "blocks": [
+    {
+     "type": "table",
+     "head": [
+      "Class",
+      "Caught"
+     ],
+     "rows": [
+      [
+       "CSRF",
+       "{good:6 of 6}"
+      ],
+      [
+       "`unserialize()`",
+       "{good:3 of 3}"
+      ],
+      [
+       "SSRF",
+       "{caution:2 of 4}"
+      ],
+      [
+       "Access bypass",
+       "{caution:2 of 8}"
+      ],
+      [
+       "RCE",
+       "{caution:1 of 4}"
+      ],
+      [
+       "Flood control",
+       "{caution:1 of 5}"
+      ],
+      [
+       "XSS",
+       "{bad:1 of 14}"
+      ],
+      [
+       "SQL injection",
+       "{bad:0 of 5}"
+      ],
+      [
+       "Path traversal, open redirect",
+       "{bad:0 of 4}"
+      ]
+     ]
+    },
+    {
+     "type": "prose",
+     "text": "Validation sampled contrib advisories from 2024 to 2026 by class.[](source:table)"
+    }
+   ]
+  },
+  {
+   "id": "gap",
+   "title": "Why is XSS the gap?",
+   "half": true,
+   "blocks": [
+    {
+     "type": "prose",
+     "text": "Most XSS fixes escape a value in a different method from the one that prints it, or in a JavaScript setting or attribute. Semgrep CE follows data only within one function.[](source:result)"
+    },
+    {
+     "type": "callout",
+     "level": "open",
+     "title": "Open question",
+     "text": "How to follow values across methods in render arrays and Twig without Semgrep Pro."
+    }
+   ]
+  },
+  {
+   "id": "careful",
+   "title": "What should I do with a hit in someone else's module?",
+   "half": true,
+   "blocks": [
+    {
+     "type": "callout",
+     "level": "warning",
+     "title": "Report privately",
+     "text": "Do not post it in a public channel or issue. Report it to the Drupal Security Team.[](source:triage)"
+    }
+   ]
+  },
+  {
+   "id": "ask",
+   "title": "What would help next?",
+   "blocks": [
+    {
+     "type": "list",
+     "items": [
+      "Is anyone already turning Drupal advisories into rules? Joining beats duplicating.",
+      "How do you catch cross-method XSS in render arrays and Twig without Semgrep Pro?",
+      "For an auditor model: would a LoRA trained on a few hundred advisory diffs beat retrieval over the same diffs?"
+     ]
+    },
+    {
+     "type": "prose",
+     "text": "Code, rules and the validation run: [quebracho-digital/advisory-sweep](https://github.com/quebracho-digital/advisory-sweep) (MIT). Drafted with Claude Code and reviewed by the author."
+    }
+   ]
+  }
+ ]
 }

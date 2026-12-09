@@ -18,7 +18,7 @@ still shows a bug shape that happened once. This tool turns those shapes into
 over your code: variant analysis.
 
 A one-page walkthrough with diagrams, each claim linked to the lines it comes
-from: [advisory-sweep explained](https://claude.ai/artifact/XoGXpDgHvY7u8vGo2QbeW2)
+from: [advisory-sweep explained](https://claude.ai/artifact/AzXKG2NxjW4S81ijrX4u7g)
 (source: [`docs/explainers/advisory-sweep.json`](docs/explainers/advisory-sweep.json)).
 
 ## Quick start
