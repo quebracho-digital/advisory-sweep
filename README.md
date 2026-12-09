@@ -1,5 +1,13 @@
 # advisory-sweep
 
+[![Drupal: custom & contrib](https://img.shields.io/badge/Drupal-custom%20%26%20contrib-0678BE?logo=drupal&logoColor=white)](https://www.drupal.org/)
+[![Semgrep CE](https://img.shields.io/badge/Semgrep-CE-2B7A78?logo=semgrep&logoColor=white)](https://semgrep.dev/docs/)
+[![Runs in Docker, offline](https://img.shields.io/badge/runs%20in-Docker%2C%20offline-2496ED?logo=docker&logoColor=white)](sg.sh)
+[![Python 3](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)](validate.py)
+[![Status: experimental](https://img.shields.io/badge/status-experimental-orange)](#limits)
+[![Validated: 16 of 53 advisories](https://img.shields.io/badge/validated-16%20of%2053%20advisories-yellow)](validation/2026-12-04.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 Find, in your own Drupal code, the bugs that Drupal security advisories have
 already fixed in other modules.
 
