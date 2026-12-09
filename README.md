@@ -17,6 +17,10 @@ still shows a bug shape that happened once. This tool turns those shapes into
 [Semgrep](https://semgrep.dev/docs/) rules and a routing checker, and runs them
 over your code: variant analysis.
 
+A one-page walkthrough with diagrams, each claim linked to the lines it comes
+from: [advisory-sweep explained](https://claude.ai/artifact/XoGXpDgHvY7u8vGo2QbeW2)
+(source: [`docs/explainers/advisory-sweep.json`](docs/explainers/advisory-sweep.json)).
+
 ## Quick start
 
 Requires [Docker](https://docs.docker.com/get-started/get-docker/) and
