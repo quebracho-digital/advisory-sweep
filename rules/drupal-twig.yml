@@ -1,0 +1,21 @@
+rules:
+  - id: twig-raw-filter
+    languages: [generic]
+    severity: WARNING
+    message: >-
+      |raw prints a value without escaping. Most theme and module XSS advisories that
+      involve Twig are a |raw on data a user or editor controls. Drop it, or make sure the
+      value is a render array or Markup built from escaped parts.
+    metadata: {class: xss, cwe: "CWE-79"}
+    paths:
+      include: ["*.twig"]
+    pattern-regex: \|\s*raw\b
+
+  - id: twig-autoescape-false
+    languages: [generic]
+    severity: WARNING
+    message: autoescape false turns escaping off for the whole block.
+    metadata: {class: xss, cwe: "CWE-79"}
+    paths:
+      include: ["*.twig"]
+    pattern-regex: \{%-?\s*autoescape\s+false

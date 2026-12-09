@@ -1,0 +1,270 @@
+# Taint rules: data from a request, a form, a remote response or an LLM reaching a sink
+# that Drupal security advisories keep finding. Intraprocedural (Semgrep CE): a value that
+# crosses a method boundary is missed; the pattern rules in drupal-patterns.yml cover that.
+
+rules:
+  - id: xss-untrusted-to-markup
+    mode: taint
+    languages: [php]
+    severity: ERROR
+    message: >-
+      Untrusted data reaches HTML that Drupal will not escape ($SINK). Most Drupal XSS
+      advisories are this shape. Escape it (Html::escape), filter it (Xss::filter) or pass it
+      as a t() placeholder or a render element instead of raw markup.
+    metadata: {class: xss, cwe: "CWE-79"}
+    pattern-sources:
+      - pattern: $R->query->get(...)
+      - pattern: $R->query->all(...)
+      - pattern: $R->request->get(...)
+      - pattern: $R->request->all(...)
+      - patterns:
+          - pattern-either:
+              - pattern: $R->headers->get(...)
+              - pattern: $R->cookies->get(...)
+              - pattern: $R->getContent(...)
+              - pattern: $R->toArray()
+              - pattern: $R->get(...)
+          - metavariable-regex:
+              metavariable: $R
+              regex: (?i).*request
+      - pattern: \Drupal::request()
+      - pattern: $FS->getValue(...)
+      - pattern: $FS->getValues()
+      - pattern: $FS->getUserInput()
+      - pattern: $_GET
+      - pattern: $_POST
+      - pattern: $_REQUEST
+      - pattern: $_COOKIE
+      - patterns:
+          - pattern-either:
+              - pattern: $RESP->getBody()
+              - pattern: $RESP->getContent(...)
+              - pattern: $RESP->toArray(...)
+          - metavariable-regex:
+              metavariable: $RESP
+              regex: (?i).*(response|resp|res|result|http|client)
+      - pattern: $OUT->getNormalized()
+    pattern-sanitizers: &html_sanitizers
+      - pattern: t(...)
+      - pattern: $T->t(...)
+      - pattern: new TranslatableMarkup(...)
+      - pattern: new FormattableMarkup(...)
+      - pattern: $T->formatPlural(...)
+      - pattern: Html::escape(...)
+      - pattern: \Drupal\Component\Utility\Html::escape(...)
+      - pattern: Xss::filter(...)
+      - pattern: Xss::filterAdmin(...)
+      - pattern: check_markup(...)
+      - pattern: (int) $X
+      - pattern: intval(...)
+      - pattern: UrlHelper::filterBadProtocol(...)
+      - pattern: htmlspecialchars(...)
+    pattern-sinks: &html_sinks
+      - patterns:
+          - pattern-either:
+              - pattern: Markup::create($SINK)
+              - pattern: \Drupal\Core\Render\Markup::create($SINK)
+              - pattern: ViewsRenderPipelineMarkup::create($SINK)
+              - pattern: new Response($SINK, ...)
+              - pattern: new HtmlResponse($SINK, ...)
+          - focus-metavariable: $SINK
+      - patterns:
+          - pattern-either:
+              - pattern: "[..., $KEY => $SINK, ...]"
+              - pattern: $E[$KEY] = $SINK
+          - metavariable-regex:
+              metavariable: $KEY
+              regex: ^['"]#(markup|prefix|suffix|children|field_prefix|field_suffix)['"]$
+          - focus-metavariable: $SINK
+
+  - id: xss-stored-field-to-markup
+    mode: taint
+    languages: [php]
+    severity: WARNING
+    message: >-
+      A stored value (entity field, label, title or config) reaches HTML that Drupal will
+      not escape ($SINK). Stored XSS through field values and labels is the most common
+      contrib advisory. Escape or filter it, or render it as a field.
+    metadata: {class: xss, cwe: "CWE-79"}
+    pattern-sources:
+      - pattern: $ENT->label()
+      - pattern: $ENT->getTitle()
+      - pattern: $ENT->getName()
+      - pattern: $ENT->getDisplayName()
+      - pattern: $ENT->getAccountName()
+      - pattern: $ENT->get($F)->value
+      - pattern: $ENT->get($F)->getString()
+      - pattern: $ENT->$F->value
+      - pattern: \Drupal::config($N)->get($K)
+      - pattern: $THIS->config($N)->get($K)
+      - pattern: $CF->getEditable($N)->get($K)
+    pattern-sanitizers: *html_sanitizers
+    pattern-sinks: *html_sinks
+
+  - id: sqli-untrusted-in-query-string
+    mode: taint
+    languages: [php]
+    severity: ERROR
+    message: >-
+      Untrusted data is built into SQL text ($SINK). Use placeholders (:name) in query(),
+      and validate field names, sort fields and directions against an allow-list.
+    metadata: {class: sqli, cwe: "CWE-89"}
+    pattern-sources: &request_sources
+      - pattern: $R->query->get(...)
+      - pattern: $R->query->all(...)
+      - pattern: $R->request->get(...)
+      - pattern: $R->request->all(...)
+      - patterns:
+          - pattern-either:
+              - pattern: $R->headers->get(...)
+              - pattern: $R->cookies->get(...)
+              - pattern: $R->getContent(...)
+              - pattern: $R->toArray()
+              - pattern: $R->get(...)
+          - metavariable-regex:
+              metavariable: $R
+              regex: (?i).*request
+      - pattern: \Drupal::request()
+      - pattern: $FS->getValue(...)
+      - pattern: $FS->getValues()
+      - pattern: $FS->getUserInput()
+      - pattern: $_GET
+      - pattern: $_POST
+      - pattern: $_REQUEST
+      - pattern: $_COOKIE
+    pattern-sanitizers:
+      - pattern: (int) $X
+      - pattern: intval(...)
+      - pattern: $DB->escapeField(...)
+      - pattern: $DB->escapeTable(...)
+      - pattern: $DB->escapeAlias(...)
+      - pattern: $DB->escapeLike(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $DB->query($SINK, ...)
+              - pattern: $Q->where($SINK, ...)
+              - pattern: $Q->having($SINK, ...)
+              - pattern: $Q->addExpression($SINK, ...)
+              - pattern: $Q->orderBy($SINK, ...)
+              - pattern: $Q->orderBy($F, $SINK)
+              - pattern: $Q->sort($SINK, ...)
+              - pattern: $Q->sort($F, $SINK)
+              - pattern: $Q->condition($SINK, ...)
+              - pattern: $Q->groupBy($SINK)
+          - focus-metavariable: $SINK
+
+  - id: open-redirect-untrusted
+    mode: taint
+    languages: [php]
+    severity: ERROR
+    message: >-
+      Untrusted data chooses where the user is sent ($SINK). Check that the target is
+      local (UrlHelper::isExternal / LocalRedirectResponse) or on an allow-list.
+    metadata: {class: redirect, cwe: "CWE-601"}
+    pattern-sources: *request_sources
+    pattern-sanitizers:
+      - pattern: new LocalRedirectResponse(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: new RedirectResponse($SINK, ...)
+              - pattern: new TrustedRedirectResponse($SINK, ...)
+              - pattern: Url::fromUri($SINK, ...)
+              - pattern: Url::fromUserInput($SINK, ...)
+              - pattern: $FS->setRedirectUrl($SINK)
+          - focus-metavariable: $SINK
+
+  - id: ssrf-untrusted-url
+    mode: taint
+    languages: [php]
+    severity: ERROR
+    message: >-
+      Untrusted data chooses the URL the server fetches ($SINK). Resolve the host and
+      refuse private, loopback, link-local and reserved ranges, including IPv4-mapped IPv6
+      (::ffff:10.0.0.1), and pin the resolved IP for the request.
+    metadata: {class: ssrf, cwe: "CWE-918"}
+    pattern-sources: *request_sources
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern-either:
+                      - pattern: $C->request($M, $SINK, ...)
+                      - pattern: $C->get($SINK, ...)
+                      - pattern: $C->post($SINK, ...)
+                      - pattern: $C->head($SINK, ...)
+                  - metavariable-regex:
+                      metavariable: $C
+                      regex: (?i).*(client|http|guzzle|fetcher)
+              - pattern: file_get_contents($SINK, ...)
+              - pattern: curl_init($SINK)
+              - pattern: fopen($SINK, ...)
+          - focus-metavariable: $SINK
+
+  - id: rce-untrusted-to-code-or-shell
+    mode: taint
+    languages: [php]
+    severity: ERROR
+    message: Untrusted data reaches code execution, deserialization or a shell ($SINK).
+    metadata: {class: rce, cwe: "CWE-94"}
+    pattern-sources: *request_sources
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: unserialize($SINK, ...)
+              - pattern: eval($SINK)
+              - pattern: exec($SINK, ...)
+              - pattern: shell_exec($SINK)
+              - pattern: system($SINK, ...)
+              - pattern: passthru($SINK, ...)
+              - pattern: proc_open($SINK, ...)
+              - pattern: popen($SINK, ...)
+              - pattern: call_user_func($SINK, ...)
+              - pattern: call_user_func_array($SINK, ...)
+              - pattern: include $SINK
+              - pattern: require $SINK
+              - pattern: include_once $SINK
+              - pattern: require_once $SINK
+          - focus-metavariable: $SINK
+
+  - id: path-untrusted-file-access
+    mode: taint
+    languages: [php]
+    severity: WARNING
+    message: >-
+      Untrusted data is used in a file path ($SINK). Reject "..", stream wrappers you did
+      not expect and absolute paths; prefer an ID mapped to a known file.
+    metadata: {class: path, cwe: "CWE-22"}
+    pattern-sources: *request_sources
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: file_put_contents($SINK, ...)
+              - pattern: unlink($SINK)
+              - pattern: readfile($SINK)
+              - patterns:
+                  - pattern-either:
+                      - pattern: $FSYS->delete($SINK)
+                      - pattern: $FSYS->move($SINK, ...)
+                      - pattern: $FSYS->copy($SINK, ...)
+                      - pattern: $FSYS->saveData($D, $SINK, ...)
+                  - metavariable-regex:
+                      metavariable: $FSYS
+                      regex: (?i).*(file|fs)
+              - pattern: new BinaryFileResponse($SINK, ...)
+          - focus-metavariable: $SINK
+
+  - id: header-injection-untrusted
+    mode: taint
+    languages: [php]
+    severity: WARNING
+    message: Untrusted data goes into an HTTP header ($SINK).
+    metadata: {class: header, cwe: "CWE-113"}
+    pattern-sources: *request_sources
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: header($SINK, ...)
+              - pattern: $H->headers->set($K, $SINK, ...)
+          - focus-metavariable: $SINK

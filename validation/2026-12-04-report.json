@@ -1,0 +1,1115 @@
+[
+ {
+  "id": "DRUPAL-CONTRIB-2025-043",
+  "project": "block_class",
+  "class": "xss",
+  "classes": [
+   "xss"
+  ],
+  "vuln": "4.0.0",
+  "fixed": "4.0.1",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-155",
+  "project": "webform",
+  "class": "xss",
+  "classes": [
+   "xss"
+  ],
+  "vuln": "6.2.11",
+  "fixed": "6.2.12",
+  "status": "changed",
+  "gone": [
+   [
+    "ssrf-untrusted-url",
+    "modules/webform_submission_export_import/src/Form/WebformSubmissionExportImportUploadForm.php",
+    "file_put_contents($file_path, file_get_contents($import_url));",
+    "ssrf"
+   ]
+  ]
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-362",
+  "project": "file_download",
+  "class": "xss",
+  "classes": [
+   "xss"
+  ],
+  "vuln": "2.0.1",
+  "fixed": "2.0.2",
+  "status": "changed",
+  "gone": [
+   [
+    "route-public",
+    "file_download.routing.yml",
+    "file_download.link",
+    "access"
+   ]
+  ]
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-073",
+  "project": "siteimprove_analytics",
+  "class": "xss",
+  "classes": [
+   "xss"
+  ],
+  "vuln": "2.0.0",
+  "fixed": "2.0.1",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-232",
+  "project": "block_attributes",
+  "class": "xss",
+  "classes": [
+   "xss"
+  ],
+  "vuln": "2.0.1",
+  "fixed": "2.1.0",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2024-002",
+  "project": "typogrify",
+  "class": "xss",
+  "classes": [
+   "xss"
+  ],
+  "vuln": "8.x-1.2",
+  "fixed": "8.x-1.3",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-119",
+  "project": "ai",
+  "class": "xss",
+  "classes": [
+   "xss"
+  ],
+  "vuln": "1.3.12",
+  "fixed": "1.3.13",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-350",
+  "project": "media_directories",
+  "class": "xss",
+  "classes": [
+   "xss"
+  ],
+  "vuln": "3.0.0",
+  "fixed": "3.0.1",
+  "status": "changed",
+  "gone": [
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_ai/media_directories_ai.routing.yml",
+    "media_directories_ai.api.alt_text",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_ai/media_directories_ai.routing.yml",
+    "media_directories_ai.api.alt_text_from_file",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_ai/media_directories_ai.routing.yml",
+    "media_directories_ai.api.translate",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_browser/media_directories_browser.routing.yml",
+    "media_directories_browser.api.create_from_url",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_browser/media_directories_browser.routing.yml",
+    "media_directories_browser.api.directory_create",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_browser/media_directories_browser.routing.yml",
+    "media_directories_browser.api.directory_delete",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_browser/media_directories_browser.routing.yml",
+    "media_directories_browser.api.directory_move",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_browser/media_directories_browser.routing.yml",
+    "media_directories_browser.api.directory_rename",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_browser/media_directories_browser.routing.yml",
+    "media_directories_browser.api.directory_reorder",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_browser/media_directories_browser.routing.yml",
+    "media_directories_browser.api.media_delete",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_browser/media_directories_browser.routing.yml",
+    "media_directories_browser.api.media_move",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_browser/media_directories_browser.routing.yml",
+    "media_directories_browser.api.media_update",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_browser/media_directories_browser.routing.yml",
+    "media_directories_browser.api.save_translation",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_browser/media_directories_browser.routing.yml",
+    "media_directories_browser.api.suggest_metadata",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_browser/media_directories_browser.routing.yml",
+    "media_directories_browser.api.upload",
+    "csrf"
+   ]
+  ]
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-137",
+  "project": "feed_block",
+  "class": "xss",
+  "classes": [
+   "xss"
+  ],
+  "vuln": "2.0.1",
+  "fixed": "2.0.2",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2025-117",
+  "project": "minisite",
+  "class": "xss",
+  "classes": [
+   "xss"
+  ],
+  "vuln": "3.0.1",
+  "fixed": "3.0.2",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-269",
+  "project": "ai",
+  "class": "xss",
+  "classes": [
+   "xss"
+  ],
+  "vuln": "1.4.10",
+  "fixed": "1.4.11",
+  "status": "caught",
+  "gone": [
+   [
+    "twig-raw-filter",
+    "modules/ai_chatbot/templates/ai-deepchat--toolbar.html.twig",
+    "{% for key, value in deepchat_settings %}{{ key }}='{{ value|raw }}'",
+    "xss"
+   ],
+   [
+    "twig-raw-filter",
+    "modules/ai_chatbot/templates/ai-deepchat.html.twig",
+    "<deep-chat {% for key, value in deepchat_settings %}{{ key }}='{{ value|raw }}'",
+    "xss"
+   ]
+  ]
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-159",
+  "project": "webform",
+  "class": "xss",
+  "classes": [
+   "xss"
+  ],
+  "vuln": "6.2.11",
+  "fixed": "6.2.12",
+  "status": "changed",
+  "gone": [
+   [
+    "ssrf-untrusted-url",
+    "modules/webform_submission_export_import/src/Form/WebformSubmissionExportImportUploadForm.php",
+    "file_put_contents($file_path, file_get_contents($import_url));",
+    "ssrf"
+   ]
+  ]
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-036",
+  "project": "colorbox_inline",
+  "class": "xss",
+  "classes": [
+   "xss"
+  ],
+  "vuln": "2.1.0",
+  "fixed": "2.1.1",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2025-034",
+  "project": "baguettebox",
+  "class": "xss",
+  "classes": [
+   "xss"
+  ],
+  "vuln": "2.0.3",
+  "fixed": "2.0.4",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-134",
+  "project": "ai_provider_amazeeio",
+  "class": "sqli",
+  "classes": [
+   "sqli"
+  ],
+  "vuln": "1.3.6",
+  "fixed": "1.3.7",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-062",
+  "project": "geolocation",
+  "class": "sqli",
+  "classes": [
+   "sqli"
+  ],
+  "vuln": "8.x-3.14",
+  "fixed": "8.x-3.15",
+  "status": "changed",
+  "gone": [
+   [
+    "http-client-url-variable",
+    "modules/geolocation_google_maps/modules/geolocation_google_places_api/src/Plugin/geolocation/Geocoder/GooglePlacesAPI.php",
+    "$details = Json::decode(\\Drupal::httpClient()->request('GET', $details_url)->getBody());",
+    "ssrf"
+   ]
+  ]
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-072",
+  "project": "location_selector",
+  "class": "sqli",
+  "classes": [
+   "sqli"
+  ],
+  "vuln": "8.x-1.2",
+  "fixed": "8.x-1.3",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-310",
+  "project": "wordsonline_connector",
+  "class": "sqli",
+  "classes": [
+   "sqli"
+  ],
+  "vuln": "2.0.5",
+  "fixed": "2.0.6",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-136",
+  "project": "csp_log",
+  "class": "sqli",
+  "classes": [
+   "sqli"
+  ],
+  "vuln": "1.0.1",
+  "fixed": "1.0.2",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-254",
+  "project": "commerce",
+  "class": "access",
+  "classes": [
+   "access"
+  ],
+  "vuln": "8.x-2.40",
+  "fixed": "8.x-2.41",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-208",
+  "project": "dkan",
+  "class": "access",
+  "classes": [
+   "access"
+  ],
+  "vuln": "4.0.3",
+  "fixed": "4.0.4",
+  "status": "caught",
+  "gone": [
+   [
+    "route-public",
+    "modules/dkan_datastore/dkan_datastore.routing.yml",
+    "dkan_datastore.sql_endpoint.post.api",
+    "access"
+   ]
+  ]
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-026",
+  "project": "openid_connect",
+  "class": "access",
+  "classes": [
+   "access"
+  ],
+  "vuln": "8.x-1.4",
+  "fixed": "8.x-1.5",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-044",
+  "project": "examples",
+  "class": "access",
+  "classes": [
+   "access"
+  ],
+  "vuln": "4.0.5",
+  "fixed": "4.0.6",
+  "status": "caught",
+  "gone": [
+   [
+    "entity-query-access-check-false",
+    "modules/file_example/src/FileExampleFileHelper.php",
+    "->accessCheck(FALSE)",
+    "access"
+   ],
+   [
+    "path-untrusted-file-access",
+    "modules/file_example/src/FileExampleSubmitHandlerHelper.php",
+    "$filename = $this->fileSystem->saveData($data, $destination, FileExists::Replace);",
+    "path"
+   ],
+   [
+    "path-untrusted-file-access",
+    "modules/file_example/src/FileExampleSubmitHandlerHelper.php",
+    "$result = $this->fileSystem->delete($uri);",
+    "path"
+   ],
+   [
+    "path-untrusted-file-access",
+    "modules/file_example/src/FileExampleSubmitHandlerHelper.php",
+    "$source_name = $this->fileSystem->saveData($buffer, 'public://' . $event->getFilename());",
+    "path"
+   ],
+   [
+    "ssrf-untrusted-url",
+    "modules/file_example/src/FileExampleSubmitHandlerHelper.php",
+    "$buffer = file_get_contents($filename);",
+    "ssrf"
+   ],
+   [
+    "ssrf-untrusted-url",
+    "modules/file_example/src/FileExampleSubmitHandlerHelper.php",
+    "$fp = fopen($destination, 'w');",
+    "ssrf"
+   ]
+  ]
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-379",
+  "project": "access_filter",
+  "class": "access",
+  "classes": [
+   "access"
+  ],
+  "vuln": "2.1.0",
+  "fixed": "2.1.1",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-364",
+  "project": "miniorange_2fa",
+  "class": "access",
+  "classes": [
+   "access",
+   "auth"
+  ],
+  "vuln": "5.5.2",
+  "fixed": "5.5.3",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-059",
+  "project": "wisski",
+  "class": "access",
+  "classes": [
+   "access"
+  ],
+  "vuln": "8.x-4.1",
+  "fixed": "8.x-4.2",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-244",
+  "project": "fullcalendar_view",
+  "class": "access",
+  "classes": [
+   "access"
+  ],
+  "vuln": "5.2.5",
+  "fixed": "5.2.6",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2025-047",
+  "project": "restrict_route_by_ip",
+  "class": "csrf",
+  "classes": [
+   "csrf"
+  ],
+  "vuln": "1.2.0",
+  "fixed": "1.3.0",
+  "status": "caught",
+  "gone": [
+   [
+    "route-get-state-change-no-csrf",
+    "restrict_route_by_ip.routing.yml",
+    "entity.restrict_route.disable",
+    "csrf"
+   ],
+   [
+    "route-get-state-change-no-csrf",
+    "restrict_route_by_ip.routing.yml",
+    "entity.restrict_route.enable",
+    "csrf"
+   ]
+  ]
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2025-125",
+  "project": "acquia_contenthub",
+  "class": "csrf",
+  "classes": [
+   "csrf"
+  ],
+  "vuln": "3.6.3",
+  "fixed": "3.6.4",
+  "status": "caught",
+  "gone": [
+   [
+    "route-get-state-change-no-csrf",
+    "modules/acquia_contenthub_publisher/acquia_contenthub_publisher.routing.yml",
+    "acquia_contenthub_publisher.add_to_export_queue",
+    "csrf"
+   ],
+   [
+    "route-no-access-requirement",
+    "modules/acquia_contenthub_publisher/acquia_contenthub_publisher.routing.yml",
+    "acquia_contenthub_publisher.add_to_export_queue",
+    "access"
+   ]
+  ]
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2025-046",
+  "project": "search_api_solr",
+  "class": "csrf",
+  "classes": [
+   "csrf"
+  ],
+  "vuln": "4.3.8",
+  "fixed": "4.3.9",
+  "status": "caught",
+  "gone": [
+   [
+    "route-get-state-change-no-csrf",
+    "search_api_solr.routing.yml",
+    "entity.solr_cache.disable_for_server",
+    "csrf"
+   ],
+   [
+    "route-get-state-change-no-csrf",
+    "search_api_solr.routing.yml",
+    "entity.solr_cache.enable_for_server",
+    "csrf"
+   ],
+   [
+    "route-get-state-change-no-csrf",
+    "search_api_solr.routing.yml",
+    "entity.solr_field_type.disable_for_server",
+    "csrf"
+   ],
+   [
+    "route-get-state-change-no-csrf",
+    "search_api_solr.routing.yml",
+    "entity.solr_field_type.enable_for_server",
+    "csrf"
+   ],
+   [
+    "route-get-state-change-no-csrf",
+    "search_api_solr.routing.yml",
+    "entity.solr_request_dispatcher.disable_for_server",
+    "csrf"
+   ],
+   [
+    "route-get-state-change-no-csrf",
+    "search_api_solr.routing.yml",
+    "entity.solr_request_dispatcher.enable_for_server",
+    "csrf"
+   ],
+   [
+    "route-get-state-change-no-csrf",
+    "search_api_solr.routing.yml",
+    "entity.solr_request_handler.disable_for_server",
+    "csrf"
+   ],
+   [
+    "route-get-state-change-no-csrf",
+    "search_api_solr.routing.yml",
+    "entity.solr_request_handler.enable_for_server",
+    "csrf"
+   ]
+  ]
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-326",
+  "project": "campaignmonitor",
+  "class": "csrf",
+  "classes": [
+   "csrf"
+  ],
+  "vuln": "3.0.2",
+  "fixed": "3.0.3",
+  "status": "caught",
+  "gone": [
+   [
+    "raw-html-key-with-variable",
+    "src/Controller/CampaignMonitorListsController.php",
+    "$content['lists_table'][$key]['operations'] = [",
+    "xss"
+   ],
+   [
+    "route-get-state-change-no-csrf",
+    "campaignmonitor.routing.yml",
+    "campaignmonitor.list_disable",
+    "csrf"
+   ],
+   [
+    "route-get-state-change-no-csrf",
+    "campaignmonitor.routing.yml",
+    "campaignmonitor.list_enable",
+    "csrf"
+   ],
+   [
+    "route-get-state-change-no-csrf",
+    "campaignmonitor.routing.yml",
+    "campaignmonitor.refresh_lists",
+    "csrf"
+   ]
+  ]
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-348",
+  "project": "media_directories",
+  "class": "csrf",
+  "classes": [
+   "csrf"
+  ],
+  "vuln": "3.0.0",
+  "fixed": "3.0.1",
+  "status": "caught",
+  "gone": [
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_ai/media_directories_ai.routing.yml",
+    "media_directories_ai.api.alt_text",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_ai/media_directories_ai.routing.yml",
+    "media_directories_ai.api.alt_text_from_file",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_ai/media_directories_ai.routing.yml",
+    "media_directories_ai.api.translate",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_browser/media_directories_browser.routing.yml",
+    "media_directories_browser.api.create_from_url",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_browser/media_directories_browser.routing.yml",
+    "media_directories_browser.api.directory_create",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_browser/media_directories_browser.routing.yml",
+    "media_directories_browser.api.directory_delete",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_browser/media_directories_browser.routing.yml",
+    "media_directories_browser.api.directory_move",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_browser/media_directories_browser.routing.yml",
+    "media_directories_browser.api.directory_rename",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_browser/media_directories_browser.routing.yml",
+    "media_directories_browser.api.directory_reorder",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_browser/media_directories_browser.routing.yml",
+    "media_directories_browser.api.media_delete",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_browser/media_directories_browser.routing.yml",
+    "media_directories_browser.api.media_move",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_browser/media_directories_browser.routing.yml",
+    "media_directories_browser.api.media_update",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_browser/media_directories_browser.routing.yml",
+    "media_directories_browser.api.save_translation",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_browser/media_directories_browser.routing.yml",
+    "media_directories_browser.api.suggest_metadata",
+    "csrf"
+   ],
+   [
+    "route-post-no-csrf-header",
+    "modules/media_directories_browser/media_directories_browser.routing.yml",
+    "media_directories_browser.api.upload",
+    "csrf"
+   ]
+  ]
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2025-110",
+  "project": "currency",
+  "class": "csrf",
+  "classes": [
+   "csrf"
+  ],
+  "vuln": "8.x-3.4",
+  "fixed": "8.x-3.5",
+  "status": "caught",
+  "gone": [
+   [
+    "route-get-state-change-no-csrf",
+    "currency.routing.yml",
+    "entity.currency.disable",
+    "csrf"
+   ],
+   [
+    "route-get-state-change-no-csrf",
+    "currency.routing.yml",
+    "entity.currency.enable",
+    "csrf"
+   ]
+  ]
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-135",
+  "project": "cas_server",
+  "class": "redirect",
+  "classes": [
+   "redirect"
+  ],
+  "vuln": "2.0.3",
+  "fixed": "2.0.4",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-025",
+  "project": "openid_connect",
+  "class": "ssrf",
+  "classes": [
+   "ssrf",
+   "info"
+  ],
+  "vuln": "8.x-1.4",
+  "fixed": "8.x-1.5",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2025-095",
+  "project": "ai_seo_link_advisor",
+  "class": "ssrf",
+  "classes": [
+   "ssrf"
+  ],
+  "vuln": "1.0.5",
+  "fixed": "1.0.6",
+  "status": "caught",
+  "gone": [
+   [
+    "http-client-url-variable",
+    "src/Analyzer/HttpClient/Client.php",
+    "return (new GuzzleClient(['verify' => FALSE]))->request('GET', $url, $options);",
+    "ssrf"
+   ]
+  ]
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-053",
+  "project": "ai_provider_openai",
+  "class": "ssrf",
+  "classes": [
+   "ssrf"
+  ],
+  "vuln": "1.1.0",
+  "fixed": "1.1.1",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-097",
+  "project": "entity_share_websub",
+  "class": "ssrf",
+  "classes": [
+   "ssrf"
+  ],
+  "vuln": "1.1.1",
+  "fixed": "1.1.2",
+  "status": "caught",
+  "gone": [
+   [
+    "http-client-url-variable",
+    "modules/entity_share_websub_hub/src/Hub.php",
+    "$response = $this->httpClient->get($callback, [",
+    "ssrf"
+   ]
+  ]
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-293",
+  "project": "content_synchronizer",
+  "class": "rce",
+  "classes": [
+   "rce",
+   "deser"
+  ],
+  "vuln": "4.1.0",
+  "fixed": "4.1.1",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2024-052",
+  "project": "monster_menus",
+  "class": "rce",
+  "classes": [
+   "rce",
+   "deser"
+  ],
+  "vuln": "9.3.3",
+  "fixed": "9.3.4",
+  "status": "caught",
+  "gone": [
+   [
+    "unserialize-without-allowed-classes",
+    "src/PathProcessor/OutboundPathProcessor.php",
+    "return unserialize($value);",
+    "deser"
+   ]
+  ]
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-275",
+  "project": "single_content_sync",
+  "class": "rce",
+  "classes": [
+   "rce",
+   "deser"
+  ],
+  "vuln": "1.4.18",
+  "fixed": "1.4.19",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2024-027",
+  "project": "opigno_group_manager",
+  "class": "rce",
+  "classes": [
+   "rce"
+  ],
+  "vuln": "3.1.0",
+  "fixed": "3.1.1",
+  "status": "changed",
+  "gone": [
+   [
+    "unserialize-without-allowed-classes",
+    "src/Entity/OpignoGroupManagedLink.php",
+    "return !$field->isEmpty() ? unserialize($field->value) : [];",
+    "deser"
+   ]
+  ]
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-253",
+  "project": "monster_menus",
+  "class": "deser",
+  "classes": [
+   "deser"
+  ],
+  "vuln": "9.5.5",
+  "fixed": "9.5.6",
+  "status": "caught",
+  "gone": [
+   [
+    "unserialize-without-allowed-classes",
+    "modules/rss_page/src/Element/RSSFeedList.php",
+    "foreach (unserialize($element['#value']) as $obj) {",
+    "deser"
+   ]
+  ]
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-050",
+  "project": "plotly_js",
+  "class": "deser",
+  "classes": [
+   "deser"
+  ],
+  "vuln": "3.0.1",
+  "fixed": "3.0.2",
+  "status": "caught",
+  "gone": [
+   [
+    "unserialize-without-allowed-classes",
+    "src/Plugin/Field/FieldFormatter/PlotlyJsGraphFormatter.php",
+    "'layout' => unserialize($item->get('layout')->getString()),",
+    "deser"
+   ],
+   [
+    "unserialize-without-allowed-classes",
+    "src/Plugin/Field/FieldFormatter/PlotlyJsGraphFormatter.php",
+    "'series' => unserialize($item->get('series_data')->getString()),",
+    "deser"
+   ],
+   [
+    "unserialize-without-allowed-classes",
+    "src/Plugin/Field/FieldWidget/PlotlyJsGraphWidget.php",
+    "$this->layoutSettings = unserialize($items[$delta]->layout);",
+    "deser"
+   ],
+   [
+    "unserialize-without-allowed-classes",
+    "src/Plugin/Field/FieldWidget/PlotlyJsGraphWidget.php",
+    "$this->seriesSettings = unserialize($items[$delta]->series_data);",
+    "deser"
+   ]
+  ]
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-048",
+  "project": "formatter_field",
+  "class": "deser",
+  "status": "no-tags"
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-038",
+  "project": "basket",
+  "class": "deser",
+  "classes": [
+   "rce",
+   "deser"
+  ],
+  "vuln": "2.1.16",
+  "fixed": "2.1.17",
+  "status": "caught",
+  "gone": [
+   [
+    "rce-untrusted-to-code-or-shell",
+    "src/Controller/Pages.php",
+    "$payInfo = unserialize(base64_decode($payInfo));",
+    "rce"
+   ],
+   [
+    "unserialize-without-allowed-classes",
+    "src/Controller/Pages.php",
+    "$payInfo = unserialize(base64_decode($payInfo));",
+    "deser"
+   ]
+  ]
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-274",
+  "project": "single_content_sync",
+  "class": "path",
+  "classes": [
+   "rce",
+   "info",
+   "path"
+  ],
+  "vuln": "1.4.18",
+  "fixed": "1.4.19",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2025-118",
+  "project": "ckeditor5_premium_features",
+  "class": "path",
+  "classes": [
+   "access",
+   "path"
+  ],
+  "vuln": "1.2.9",
+  "fixed": "1.2.10",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2025-022",
+  "project": "ai",
+  "class": "path",
+  "classes": [
+   "rce",
+   "deser",
+   "path"
+  ],
+  "vuln": "1.0.4",
+  "fixed": "1.0.5",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2025-085",
+  "project": "tfa",
+  "class": "auth",
+  "classes": [
+   "auth"
+  ],
+  "vuln": "8.x-1.10",
+  "fixed": "8.x-1.11",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-356",
+  "project": "cas",
+  "class": "auth",
+  "classes": [
+   "auth"
+  ],
+  "vuln": "2.3.2",
+  "fixed": "2.3.3",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-354",
+  "project": "cas",
+  "class": "auth",
+  "classes": [
+   "auth"
+  ],
+  "vuln": "2.3.2",
+  "fixed": "2.3.3",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-305",
+  "project": "reset_password_email_otp",
+  "class": "auth",
+  "classes": [
+   "auth"
+  ],
+  "vuln": "1.0.4",
+  "fixed": "1.0.5",
+  "status": "missed",
+  "gone": []
+ },
+ {
+  "id": "DRUPAL-CONTRIB-2026-340",
+  "project": "email_otp_login",
+  "class": "auth",
+  "classes": [
+   "auth"
+  ],
+  "vuln": "1.0.7",
+  "fixed": "1.0.8",
+  "status": "caught",
+  "gone": [
+   [
+    "login-without-flood-control",
+    "src/Form/OtpValidation.php",
+    "user_login_finalize($user);",
+    "auth"
+   ]
+  ]
+ }
+]

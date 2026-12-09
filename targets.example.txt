@@ -1,0 +1,6 @@
+# Directories to sweep, relative to $SWEEP_BASE (default: $HOME).
+# Optional: a tab, then a subdirectory to skip inside it.
+# Copy to targets.txt (ignored by git) and list your own code.
+src/my_module
+sites/example/web/modules/custom
+sites/example/web/themes/custom

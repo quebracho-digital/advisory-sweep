@@ -1,0 +1,197 @@
+# Pattern rules: shapes that Drupal advisories keep fixing, flagged for review even when
+# the data's origin is not visible in the same function. Expect false positives: each hit
+# is triaged, and the verdict is recorded (sweep.py --triage).
+
+rules:
+  - id: markup-create-nonliteral
+    languages: [php]
+    severity: WARNING
+    message: >-
+      Markup::create() marks its argument as safe HTML. If any part comes from a user, a
+      field, config, a remote API or an LLM, this is XSS.
+    metadata: {class: xss, cwe: "CWE-79"}
+    patterns:
+      - pattern-either:
+          - pattern: Markup::create($X)
+          - pattern: \Drupal\Core\Render\Markup::create($X)
+          - pattern: ViewsRenderPipelineMarkup::create($X)
+      - metavariable-regex:
+          metavariable: $X
+          regex: (?s).*\$
+
+  - id: raw-html-key-with-variable
+    languages: [php]
+    severity: INFO
+    message: >-
+      #markup, #prefix, #suffix and #children are passed through Xss::filterAdmin() at most,
+      so a variable inside them can carry admin-level HTML (style, attributes) from
+      untrusted input. Prefer a render element or a t() placeholder.
+    metadata: {class: xss, cwe: "CWE-79"}
+    patterns:
+      - pattern-either:
+          - pattern: "[..., $KEY => $V, ...]"
+          - pattern: $E[$KEY] = $V
+      - metavariable-regex:
+          metavariable: $KEY
+          regex: ^['"]#(markup|prefix|suffix|children)['"]$
+      - metavariable-regex:
+          metavariable: $V
+          regex: (?s)^(?!\s*(\$this->t\(|t\(|new TranslatableMarkup\(|Html::escape\(|Xss::filter|\$this->formatPlural\()).*\$
+
+  - id: t-with-variable-string
+    languages: [php]
+    severity: WARNING
+    message: >-
+      The first argument of t() must be a literal: a variable is translated as-is and its
+      placeholders are not escaped, and it lets anyone with "translate interface" inject
+      HTML. Pass the variable as a placeholder (@name, %name).
+    metadata: {class: xss, cwe: "CWE-79"}
+    patterns:
+      - pattern-either:
+          - pattern: t($X, ...)
+          - pattern: $T->t($X, ...)
+          - pattern: new TranslatableMarkup($X, ...)
+      - pattern-not: t("...", ...)
+      - pattern-not: $T->t("...", ...)
+      - pattern-not: new TranslatableMarkup("...", ...)
+
+  - id: formattable-markup-bang-or-raw
+    languages: [php]
+    severity: WARNING
+    message: >-
+      A ':' placeholder only filters bad protocols and '!' was removed in Drupal 8; in
+      FormattableMarkup/t() the safe placeholders are '@' and '%'. Check that a ':'
+      placeholder holds a URL, never text.
+    metadata: {class: xss, cwe: "CWE-79"}
+    pattern-regex: (t|FormattableMarkup|TranslatableMarkup)\s*\(\s*['"][^'"]*[!][a-z_]+
+
+  - id: entity-query-access-check-false
+    languages: [php]
+    severity: INFO
+    message: >-
+      accessCheck(FALSE) returns entities the current user may not see. Fine for
+      internal bookkeeping; an access bypass if the result is shown or returned to a user.
+    metadata: {class: access, cwe: "CWE-284"}
+    pattern-regex: ->accessCheck\(\s*(FALSE|false)\s*\)
+
+  - id: entity-load-from-request-without-access
+    languages: [php]
+    severity: WARNING
+    message: >-
+      An entity loaded by an ID from the request is used without an access() check in
+      the same function. Contrib advisories call this "does not sufficiently check
+      entity access". Use a route parameter with _entity_access, or call
+      $entity->access('view') before using it.
+    metadata: {class: access, cwe: "CWE-284"}
+    patterns:
+      - pattern-either:
+          - pattern: $S->load($R->query->get(...))
+          - pattern: $S->load($R->request->get(...))
+          - pattern: $S->load($R->get(...))
+          - pattern: $S->loadMultiple($R->query->get(...))
+          - pattern: $S->loadMultiple($R->request->get(...))
+          - pattern: $C::load($R->query->get(...))
+          - pattern: $C::load($R->request->get(...))
+          - pattern: |
+              $ID = $R->query->get(...);
+              ...
+              $S->load($ID);
+          - pattern: |
+              $ID = $R->request->get(...);
+              ...
+              $S->load($ID);
+          - pattern: |
+              $ID = $R->get(...);
+              ...
+              $S->load($ID);
+      - metavariable-regex:
+          metavariable: $R
+          regex: (?i).*request
+      - pattern-not-inside: |
+          function $FN(...) { ... <... $ENT->access(...) ...>; ... }
+      - pattern-not-inside: |
+          function $FN(...) { ... if (<... $ENT->access(...) ...>) $S1; ... }
+      - pattern-not-inside: |
+          function $FN(...) { ... if (<... $ENT->access(...) ...>) $S1; else $S2; ... }
+
+  - id: exception-message-to-user
+    languages: [php]
+    severity: INFO
+    message: >-
+      An exception message reaches the user. It can disclose paths, SQL, hosts or
+      credentials (information-disclosure advisories). Log it; show a generic message.
+    metadata: {class: info, cwe: "CWE-209"}
+    patterns:
+      - pattern-either:
+          - pattern: $M->addError($E->getMessage(), ...)
+          - pattern: $M->addError($X . $E->getMessage(), ...)
+          - pattern: $M->addWarning($E->getMessage(), ...)
+          - pattern: new JsonResponse([..., $K => $E->getMessage(), ...], ...)
+          - pattern: $FS->setErrorByName($N, $E->getMessage())
+          - pattern: "[..., '#markup' => $E->getMessage(), ...]"
+
+  - id: unserialize-without-allowed-classes
+    languages: [php]
+    severity: WARNING
+    message: >-
+      unserialize() without ['allowed_classes' => FALSE] can build any class: a gadget
+      chain turns a stored or sent value into code execution (SA-CORE-2026-018, the
+      deserialization advisories). Use JSON, or restrict the classes.
+    metadata: {class: deser, cwe: "CWE-502"}
+    patterns:
+      - pattern: unserialize($X)
+      - pattern-not: unserialize($X, [..., 'allowed_classes' => $A, ...])
+
+  - id: login-without-flood-control
+    languages: [php]
+    severity: WARNING
+    message: >-
+      This code logs a user in, but the function never touches flood control. Contrib
+      login and 2FA advisories repeat this: brute force through an endpoint core's
+      flood control does not cover. Register and check the flood event.
+    metadata: {class: auth, cwe: "CWE-307"}
+    patterns:
+      - pattern-either:
+          - pattern: user_login_finalize($U)
+          - pattern: $A->setAccount($U)
+      - pattern-not-inside: |
+          function $FN(...) { ... <... $FL->isAllowed(...) ...>; ... }
+      - pattern-not-inside: |
+          function $FN(...) { ... if (<... $FL->isAllowed(...) ...>) $S1; ... }
+      - pattern-not-inside: |
+          function $FN(...) { ... <... $FL->register(...) ...>; ... }
+
+  - id: http-client-url-variable
+    languages: [php]
+    severity: INFO
+    message: >-
+      The server fetches a URL that is not a literal. If any part can be chosen by a
+      user, a config editor or a remote document, guard against SSRF: resolve, refuse
+      private and reserved ranges including IPv4-mapped IPv6, and pin the IP.
+    metadata: {class: ssrf, cwe: "CWE-918"}
+    patterns:
+      - pattern-either:
+          - pattern: $C->request($M, $U, ...)
+          - pattern: $C->get($U, ...)
+          - pattern: $C->post($U, ...)
+          - pattern: file_get_contents($U, ...)
+      - metavariable-regex:
+          metavariable: $C
+          regex: (?i).*(client|http|guzzle|fetcher)
+      - metavariable-regex:
+          metavariable: $U
+          regex: (?s).*\$
+
+  - id: private-ip-check-ipv4-mapped
+    languages: [php]
+    severity: WARNING
+    message: >-
+      A private or reserved range check through filter_var or IpUtils. Symfony's
+      2026-11 advisories (NoPrivateNetworkHttpClient, the Ip constraint, trusted proxies)
+      were all bypassed with IPv4-mapped or IPv4-compatible IPv6 (::ffff:127.0.0.1,
+      ::127.0.0.1). Check that this code unwraps them before the check, and has a test.
+    metadata: {class: ssrf, cwe: "CWE-918"}
+    pattern-either:
+      - pattern: filter_var($IP, FILTER_VALIDATE_IP, ...)
+      - pattern: IpUtils::checkIp(...)
+      - pattern: IpUtils::isPrivateIp(...)
